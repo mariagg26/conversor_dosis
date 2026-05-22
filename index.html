@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Dosis Diaria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== Cabecera superior fija ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M12 8v8M8 12h8"></path>
+        </svg>
+        <div>
+          <h1>Calculadora de Dosis Diaria</h1>
+          <p class="sub">Atención Primaria — soporte administrativo</p>
+        </div>
+      </div>
+      <nav class="topnav">
+        <button id="tabCalculadora" class="activa" data-vista="calculadora">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="12" y2="14"></line>
+          </svg>
+          <span>Calculadora</span>
+        </button>
+        <button id="tabAcerca" data-vista="acerca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Acerca de</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Aviso SaMD ===== -->
+  <div class="aviso-disclaimer" role="alert">
+    <strong>Herramienta de soporte administrativo.</strong> No sustituye el criterio clínico. El profesional debe validar los resultados.
+  </div>
+
+  <div class="contenedor">
+
+    <!-- ============ VISTA: CALCULADORA ============ -->
+    <section class="vista activa" id="vistaCalculadora">
+
+      <div class="tarjeta">
+        <h2>Cargar archivo</h2>
+        <p class="descripcion">Cargue una hoja con las columnas de presentación y posología. El cálculo se realiza íntegramente en su navegador.</p>
+
+        <!-- Banner de estado de la librería -->
+        <div class="estado-libreria" id="estadoLibreria">Comprobando librería de lectura de Excel…</div>
+
+        <!-- Zona de arrastrar / seleccionar archivo -->
+        <div class="zona-carga" id="zonaCarga" tabindex="0" role="button"
+             aria-label="Cargar archivo arrastrando o haciendo clic">
+          <div class="icono">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="texto-principal">Arrastra aquí tu archivo o haz clic para seleccionarlo</div>
+          <div class="texto-secundario">Formatos admitidos: .xlsx, .xls, .csv</div>
+          <input type="file" id="selectorArchivo" accept=".xlsx,.xls,.csv">
+        </div>
+      </div>
+
+      <!-- Aviso de error -->
+      <div class="aviso-error" id="avisoError"></div>
+
+      <!-- Barra con resumen y botón de descarga -->
+      <div class="barra-resultado" id="barraResultado">
+        <div class="resumen" id="resumen"></div>
+        <button class="btn-descarga" id="btnDescarga">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Descargar resultado (.xlsx)
+        </button>
+      </div>
+
+      <!-- Tabla con scroll virtual -->
+      <div id="contenedorTabla"></div>
+
+    </section>
+
+    <!-- ============ VISTA: ACERCA DE ============ -->
+    <section class="vista acerca" id="vistaAcerca">
+      <div class="tarjeta">
+        <h2>¿Cómo realiza los cálculos?</h2>
+        <p class="lead">Esta herramienta lee dos datos de cada fila —la presentación del medicamento y la pauta posológica— y a partir de ellos calcula cuántas unidades y cuántos miligramos toma el paciente al día. Aquí se explica, paso a paso y en lenguaje sencillo, cómo lo hace.</p>
+
+        <h3><span class="paso-num">1</span> Lee la presentación del medicamento</h3>
+        <p>De un texto como <code>CELECOXIB 200 MG / 30 CAPSULAS</code> la herramienta identifica tres datos:</p>
+        <ul>
+          <li>La <strong>cantidad de principio activo por unidad</strong> (en el ejemplo, 200 MG).</li>
+          <li>El <strong>número de unidades del envase</strong> (en el ejemplo, 30 cápsulas).</li>
+          <li>El <strong>tipo de unidad</strong> (cápsula, comprimido, sobre, ampolla, supositorio…).</li>
+        </ul>
+        <p>Si no consigue encontrar el número de unidades, marca esa fila para revisión manual. Si la cantidad viene en gramos, microgramos o porcentaje, respeta esa unidad tal cual (no la convierte).</p>
+
+        <h3><span class="paso-num">2</span> Interpreta la pauta posológica</h3>
+        <p>La herramienta lee la pauta y la compara con una serie de patrones, en orden de prioridad, hasta encontrar el que encaja:</p>
+        <ul>
+          <li><strong>Pauta escalonada</strong> (contiene "a continuación" o "luego"): divide la pauta en tramos, calcula cada tramo y obtiene la dosis media ponderada según los días que dura cada uno.
+            <span class="ejemplo">Ej.: "1 cada 12 h durante 14 días, luego 1 al día durante 14 días" → media diaria.</span></li>
+          <li><strong>Dosis condicional con techo</strong> ("con un máximo de X en Y horas/días"): ignora la dosis base y calcula sobre el límite máximo, que es el peor caso posible.
+            <span class="ejemplo">Ej.: "1 en caso de dolor, máximo 1 cada 12 h" → 2 al día.</span></li>
+          <li><strong>Por envase</strong> ("1 envase cada N días"): reparte las unidades del envase entre los días.
+            <span class="ejemplo">Ej.: envase de 30 cápsulas cada 10 días → 3 cápsulas al día.</span></li>
+          <li><strong>Cada N horas</strong>: calcula cuántas tomas caben en 24 horas.
+            <span class="ejemplo">Ej.: "1 cada 8 horas" → 24 ÷ 8 = 3 al día.</span></li>
+          <li><strong>Cada N días</strong>: reparte una toma entre esos días (dosis promediada).
+            <span class="ejemplo">Ej.: "1 cada 4 días" → 0,25 al día.</span></li>
+          <li><strong>Por momentos del día</strong> (desayuno, comida, cena…): suma las cantidades de cada toma.
+            <span class="ejemplo">Ej.: "1 desayuno, 2 comida, 1 cena" → 4 al día.</span></li>
+          <li><strong>Una toma diaria</strong> ("cada día", "diario"): toma directamente la cantidad indicada.</li>
+        </ul>
+        <p>Antes de comparar, la herramienta normaliza el texto: pasa todo a mayúsculas, quita tildes y convierte fracciones escritas en palabras (por ejemplo, "medio" se convierte en 0,5; "tres cuartos" en 0,75; "1 y medio" en 1,5).</p>
+
+        <h3><span class="paso-num">3</span> Calcula la dosis diaria</h3>
+        <p>Una vez sabe cuántas <strong>unidades al día</strong> toma el paciente, multiplica esa cifra por la cantidad de principio activo de cada unidad:</p>
+        <ul>
+          <li><strong>Dosis diaria = Unidades al día × cantidad por unidad.</strong>
+            <span class="ejemplo">Ej.: 3 cápsulas × 200 MG = 600 MG al día.</span></li>
+        </ul>
+        <p>La unidad de salida (MG, G, MCG…) se mantiene igual que en la presentación. En suspensiones líquidas del tipo "X MG en Y ML", la herramienta calcula las unidades al día pero deja la dosis en miligramos para revisión manual, ya que el cálculo exacto depende del volumen.</p>
+
+        <h3><span class="paso-num">4</span> Asigna un nivel de confianza</h3>
+        <p>Cada resultado lleva una etiqueta para que el profesional sepa cuánto puede fiarse del cálculo automático y qué conviene revisar primero:</p>
+        <ul>
+          <li><span class="pill-conf alta">Alta</span> &nbsp;Patrón claro, una sola pauta, sin ambigüedades.</li>
+          <li><span class="pill-conf media">Media</span> &nbsp;Pauta escalonada, suspensión líquida o presentación sin miligramos claros: conviene revisar.</li>
+          <li><span class="pill-conf baja">Baja</span> &nbsp;No se pudo interpretar la pauta: requiere revisión manual.</li>
+        </ul>
+
+        <h3><span class="paso-num">5</span> Genera el archivo de resultados</h3>
+        <p>El Excel descargado mantiene todas las columnas originales y añade al final cinco columnas nuevas: unidades al día, dosis al día, unidad, confianza y observaciones (donde se explica cómo se hizo el cálculo o por qué quedó pendiente de revisión). La primera fila del archivo incluye también el aviso de uso administrativo.</p>
+
+        <h3>Resumen de las reglas</h3>
+        <table class="tabla-reglas">
+          <thead>
+            <tr><th>Tipo de pauta</th><th>Cálculo</th><th>Confianza</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>1 cada día</code></td><td>1 unidad/día</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td><code>1 cada 8 horas</code></td><td>3 unidades/día (24÷8)</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td><code>1 cada 4 días</code></td><td>0,25 unidades/día</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td><code>1 si dolor, máx. 1 cada 12 h</code></td><td>2 unidades/día (sobre el techo)</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td><code>1 desayuno, 2 comida, 1 cena</code></td><td>4 unidades/día (suma)</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td><code>1 envase cada 10 días</code> (envase de 30)</td><td>3 unidades/día</td><td><span class="pill-conf alta">Alta</span></td></tr>
+            <tr><td>Pauta escalonada (con "a continuación")</td><td>Media ponderada por días</td><td><span class="pill-conf media">Media</span></td></tr>
+            <tr><td>Suspensión líquida (X MG en Y ML)</td><td>Solo unidades/día; dosis manual</td><td><span class="pill-conf media">Media</span></td></tr>
+            <tr><td>Sin patrón reconocible</td><td>No calculable</td><td><span class="pill-conf baja">Baja</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="disclaimer-final">
+          <strong>Herramienta de soporte administrativo. No sustituye el criterio clínico. El profesional debe validar los resultados.</strong>
+          <span class="firma">Creada por MGG. Mayo 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pie">
+      Procesamiento 100% local · Sus datos nunca salen de su navegador.
+    </footer>
+
+  </div>
+
+  <!--
+    SheetJS (lectura/escritura de Excel). Se carga desde CDN.
+    PRIVACIDAD: SheetJS procesa los archivos enteramente en la memoria de su
+    navegador. NO envia ningun dato a ningun servidor. La unica conexion a
+    internet es la descarga inicial de esta libreria. Una vez cargada, puede
+    desconectarse de internet. Para uso 100% offline vea lib/LEEME-uso-sin-internet.txt
+  -->
+  <script
+    src="lib/xlsx.full.min.js"
+    onload="window.__sheetjsCargado = true;"
+    onerror="window.__sheetjsError = true;"></script>
+
+  <!-- Logica de la aplicacion -->
+  <script src="app.js"></script>
+
+</body>
+</html>
